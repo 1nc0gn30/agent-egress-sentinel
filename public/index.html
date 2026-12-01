@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Agent Egress Sentinel v2.6.0 — AI Network Traffic Sniffer &amp; Endpoint Monitor</title>
+  <title>Agent Egress Sentinel v2.7.0 — AI Network Traffic Sniffer &amp; Endpoint Monitor</title>
   <meta name="description" content="Zero-dependency Python standard-library HTTP/HTTPS egress proxy, TLS ClientHello SNI inspector, SSRF guard, and real-time domain radar for AI agents and LLM runtimes.">
   <link rel="canonical" href="https://agent-egress.nullai.tech/">
 
   <!-- OpenGraph & Twitter Cards -->
-  <meta property="og:title" content="Agent Egress Sentinel v2.6.0 — AI Network Sniffer &amp; Egress Radar">
+  <meta property="og:title" content="Agent Egress Sentinel v2.7.0 — AI Network Sniffer &amp; Egress Radar">
   <meta property="og:description" content="Audit every API, domain, and telemetry endpoint contacted by your AI agents in real time with SSRF &amp; SNI enforcement. Zero external dependencies.">
   <meta property="og:url" content="https://agent-egress.nullai.tech/">
   <meta property="og:type" content="website">
@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@1nc0gn30">
   <meta name="twitter:creator" content="@1nc0gn30">
-  <meta name="twitter:title" content="Agent Egress Sentinel v2.6.0 — AI Network Sniffer">
+  <meta name="twitter:title" content="Agent Egress Sentinel v2.7.0 — AI Network Sniffer">
   <meta name="twitter:description" content="Zero-dependency network traffic sniffer, SSRF guard, and egress radar for AI agents and LLM runtimes.">
   <meta name="twitter:image" content="https://agent-egress.nullai.tech/assets/banner.png">
 
@@ -854,7 +854,7 @@
         "@type": "SoftwareApplication",
         "@id": "https://agent-egress.nullai.tech/#app",
         "name": "Agent Egress Sentinel",
-        "softwareVersion": "2.6.0",
+        "softwareVersion": "2.7.0",
         "url": "https://agent-egress.nullai.tech/",
         "applicationCategory": "SecurityApplication, DeveloperApplication",
         "operatingSystem": "Linux, macOS, Windows",
@@ -927,7 +927,7 @@
         <div>
           <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
             <h1 class="brand-title">AGENT EGRESS SENTINEL</h1>
-            <span class="tag-badge">v2.6.0</span>
+            <span class="tag-badge">v2.7.0</span>
           </div>
           <div style="font-size: 11px; color: var(--text-muted);">Zero-Dependency AI Egress Proxy, SNI Inspector &amp; SSRF Guard</div>
         </div>
@@ -1042,6 +1042,7 @@
             <button type="button" id="btnClearLogs" class="btn-secondary" style="padding: 6px 10px; font-size: 11px;">Clear Logs</button>
           </div>
           <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px;">Select a domain to isolate its captured packets below:</div>
+          <div id="verdictStrip" role="status" aria-live="polite" style="font-family:var(--font-mono,ui-monospace,monospace);font-size:12px;color:var(--text-muted);margin-bottom:10px;">verdicts loading…</div>
           <div id="domainList" class="domain-scroll">
             <!-- Dynamically populated safely via DOM APIs -->
           </div>

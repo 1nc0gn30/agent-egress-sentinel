@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Agent Egress Sentinel v2.6.0 — ZothOS CLI Wrapper.
+"""Agent Egress Sentinel v2.7.0 — ZothOS CLI Wrapper.
 
 Routes subcommands (serve, run, stats, status, export, openapi, clear, token, mcp, tui, electron)
 to the native zero-dependency Python package and enforces strict exit code 2 on unknown commands.
@@ -19,7 +19,7 @@ TOOL_ID = "agent-egress-sentinel"
 TOOL_REPO = "agent-egress-sentinel"
 TOOL_NAME = "Agent Egress Sentinel"
 TOOL_DESC = "Zero-dependency userspace HTTP/HTTPS egress proxy, TLS SNI inspector, SSRF guard & radar."
-TOOL_VERSION = "2.6.0"
+TOOL_VERSION = "2.7.0"
 TOOL_CATEGORY = "Security & Network"
 TOOL_PORT = 8095
 PROXY_PORT = 8195

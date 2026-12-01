@@ -1,5 +1,5 @@
 /**
- * Agent Egress Sentinel v2.6.0 — Kinetic Domain Radar & Telemetry Engine
+ * Agent Egress Sentinel v2.7.0 — Kinetic Domain Radar & Telemetry Engine
  * Pure Vanilla Canvas & Safe DOM Builder Architecture. Zero external JS dependencies.
  * Zero inline onclick HTML sinks (XSS-safe). Dual Light/Dark theme aware.
  * Engineered by Neal Frazier Tech (@1nc0gn30) • NullAI Platform
@@ -9,7 +9,7 @@
   'use strict';
 
   const SOLANA_TIP_ADDRESS = 'GG2eQbVh8ut1BK6j1A2tz7pSySdLpD38BgyEhGcxdXoK';
-  const VERSION = '2.6.0';
+  const VERSION = '2.7.0';
 
   const CATEGORY_THEME_DARK = {
     llm_api: { label: 'LLM API', color: '#38BDF8', glow: 'rgba(56, 189, 248, 0.35)', orbit: 110 },
@@ -587,8 +587,32 @@
   }
 
   // --- Safe DOM Builders (Zero innerHTML XSS Sinks) ---
+  function computeVerdicts(list) {
+    const items = Array.isArray(list) ? list.filter((d) => d && typeof d === 'object') : [];
+    let blocked = 0, bytes = 0, topD = null, topB = -1;
+    for (const d of items) {
+      const q = parseInt(d.quarantined_count, 10);
+      if (Number.isFinite(q) && q > 0) blocked++;
+      const b = (parseInt(d.total_bytes_sent, 10) || 0) + (parseInt(d.total_bytes_recv, 10) || 0);
+      const bb = Number.isFinite(b) ? Math.max(0, b) : 0;
+      bytes += bb;
+      if (bb > topB) { topB = bb; topD = d.domain || null; }
+    }
+    return { n: items.length, blocked, bytes, topD, topB: topD ? topB : 0 };
+  }
+
+  function renderVerdictStrip() {
+    const el = document.getElementById('verdictStrip');
+    if (!el) return;
+    const v = computeVerdicts(Array.from(state.domains.values()));
+    if (!v.n) { el.textContent = 'verdicts loading…'; return; }
+    const pct = Math.round((v.blocked / v.n) * 100);
+    el.textContent = `VERDICT ▸ ${v.n} tracked · ${v.blocked} blocked (${pct}%) · ${formatBytes(v.bytes)} total · hottest ${v.topD || '—'}`;
+  }
+
   function renderDomainList() {
     if (!domainListEl) return;
+    renderVerdictStrip();
     domainListEl.replaceChildren();
 
     const domains = Array.from(state.domains.values());

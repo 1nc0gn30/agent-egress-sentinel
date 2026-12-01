@@ -1,4 +1,4 @@
-# Agent Egress Sentinel (`v2.6.0`)
+# Agent Egress Sentinel (`v2.7.0`)
 
 ![Agent Egress Sentinel Hero Banner](public/assets/banner.png)
 
@@ -102,7 +102,7 @@ agent-egress-sentinel mcp --port 8095
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/` | Dual-theme Web Radar Dashboard (`?theme=light\|dark&embed=1`) |
-| `GET` | `/health`, `/api/health`, `/status` | Daemon health, `version` (`2.6.0`), `web_port`, `proxy_port`, `protected_ports` |
+| `GET` | `/health`, `/api/health`, `/status` | Daemon health, `version` (`2.7.0`), `web_port`, `proxy_port`, `protected_ports` |
 | `GET` | `/api/stats` | Aggregated request, domain, byte, latency, and quarantine counts |
 | `GET` | `/api/domains` | Per-domain statistics and categories |
 | `GET` | `/api/traffic?limit=100&offset=0` | Bounded captured events (`limit` `1..500`, filterable by `domain`, `category`, `agent`) |

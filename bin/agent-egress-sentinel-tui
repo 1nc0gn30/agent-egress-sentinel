@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Agent Egress Sentinel v2.6.0 — Live Terminal Radar TUI.
+"""Agent Egress Sentinel v2.7.0 — Live Terminal Radar TUI.
 
 Queries the live local daemon (:8095/health, /api/stats, /api/domains, /api/rules)
 with graceful SQLite fallback when the daemon is offline.
@@ -17,7 +17,7 @@ import time
 import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 
-VERSION = "2.6.0"
+VERSION = "2.7.0"
 
 # Ensure local package importable for SQLite offline fallback
 for _candidate in (

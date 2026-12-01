@@ -1,4 +1,4 @@
-"""Security, Proxy SSRF, SNI Pre-Relay, API Validation, and Stdio MCP Tests (v2.6.0)."""
+"""Security, Proxy SSRF, SNI Pre-Relay, API Validation, and Stdio MCP Tests (v2.7.0)."""
 
 from __future__ import annotations
 
@@ -85,7 +85,7 @@ class TestSecurityAndAPI(unittest.TestCase):
         self.assertIn(f"AgentEgressSentinel/{__version__}", hdrs.get("server", ""))
         self.assertEqual(hdrs.get("vary"), "Origin")
         payload = json.loads(body.decode("utf-8"))
-        self.assertEqual(payload["version"], "2.6.0")
+        self.assertEqual(payload["version"], __version__)
         self.assertEqual(payload["proxy_port"], self.proxy_port)
 
     def test_get_root_has_no_acao(self):
@@ -301,7 +301,7 @@ class TestSecurityAndAPI(unittest.TestCase):
         mcp = EgressMCPServer(base_url=f"http://127.0.0.1:{self.web_port}")
 
         init_resp = mcp.handle_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
-        self.assertEqual(init_resp["result"]["serverInfo"]["version"], "2.6.0")
+        self.assertEqual(init_resp["result"]["serverInfo"]["version"], __version__)
 
         list_resp = mcp.handle_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
         tool_names = [t["name"] for t in list_resp["result"]["tools"]]

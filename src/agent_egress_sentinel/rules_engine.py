@@ -137,6 +137,42 @@ def _ip_network_class(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> 
     return "global"
 
 
+def verdict_summary(domains: Any) -> Dict[str, Any]:
+    """Aggregate tracked-domain dicts into a verdict overview.
+
+    Reads ``quarantined_count``, ``total_bytes_sent`` / ``total_bytes_recv``
+    and ``domain`` per entry; missing or malformed entries degrade to
+    neutral defaults instead of raising.
+    """
+    items = [d for d in (domains or []) if isinstance(d, dict)] if isinstance(domains, list) else []
+    blocked = 0
+    total_bytes = 0
+    top_domain, top_bytes = None, -1
+    for d in items:
+        try:
+            q = int(d.get("quarantined_count") or 0)
+        except (TypeError, ValueError):
+            q = 0
+        if q > 0:
+            blocked += 1
+        try:
+            b = int(d.get("total_bytes_sent") or 0) + int(d.get("total_bytes_recv") or 0)
+        except (TypeError, ValueError):
+            b = 0
+        total_bytes += max(0, b)
+        if b > top_bytes:
+            top_bytes, top_domain = b, d.get("domain")
+    return {
+        "tracked": len(items),
+        "blocked": blocked,
+        "permitted": len(items) - blocked,
+        "block_rate": (blocked / len(items)) if items else 0.0,
+        "total_bytes": total_bytes,
+        "top_domain": top_domain,
+        "top_bytes": top_bytes if top_domain is not None else 0,
+    }
+
+
 class RulesEngine:
     """Evaluates agent outbound traffic against domain categories, SSRF guards, and quarantine rules."""
 
