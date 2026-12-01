@@ -318,6 +318,38 @@ class EgressRequestHandler(SimpleHTTPRequestHandler):
             self._send_json(self.server.rules.get_summary())
             return
 
+        # Read-only policy dry-run: evaluate a host against the live rules
+        # engine without recording any traffic or mutating any state.
+        if path == "/api/check":
+            host = (query.get("host", [""])[0] or "").strip()
+            if not host:
+                self._send_json({"error": "Missing 'host' query parameter"}, status=400)
+                return
+            raw_port = (query.get("port", ["443"])[0] or "443").strip()
+            try:
+                port = int(raw_port)
+            except (ValueError, TypeError):
+                self._send_json({"error": "Invalid 'port' query parameter"}, status=400)
+                return
+            if port < 1 or port > 65535:
+                self._send_json({"error": "'port' must be between 1 and 65535"}, status=400)
+                return
+            resolved_ip = query.get("resolved_ip", [None])[0]
+            if isinstance(resolved_ip, str) and not resolved_ip.strip():
+                resolved_ip = None
+            category = self.server.rules.classify(host, port).value
+            allowed, reason = self.server.rules.is_allowed(host, port, resolved_ip=resolved_ip)
+            self._send_json({
+                "host": host,
+                "port": port,
+                "resolved_ip": resolved_ip,
+                "category": category,
+                "allowed": allowed,
+                "reason": reason,
+                "quarantine_mode": self.server.rules.quarantine_mode,
+            })
+            return
+
         if path == "/api/export":
             har_data = self.server.collector.export_har()
             payload = json.dumps(har_data, indent=2).encode("utf-8")

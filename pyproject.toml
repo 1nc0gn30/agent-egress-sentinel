@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-egress-sentinel"
-version = "2.6.0"
+version = "2.8.0"
 description = "Autonomous AI Agent Network Egress Sentinel, Domain Sniffer, SSRF Guard & Endpoint Telemetry Monitor"
 readme = "README.md"
 authors = [{ name = "Neal Frazier Tech (@1nc0gn30) • NullAI Platform", email = "1nc0gn30@users.noreply.github.com" }]

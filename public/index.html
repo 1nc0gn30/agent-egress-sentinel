@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Agent Egress Sentinel v2.7.0 — AI Network Traffic Sniffer &amp; Endpoint Monitor</title>
+  <title>Agent Egress Sentinel v2.8.0 — AI Network Traffic Sniffer &amp; Endpoint Monitor</title>
   <meta name="description" content="Zero-dependency Python standard-library HTTP/HTTPS egress proxy, TLS ClientHello SNI inspector, SSRF guard, and real-time domain radar for AI agents and LLM runtimes.">
   <link rel="canonical" href="https://agent-egress.nullai.tech/">
 
   <!-- OpenGraph & Twitter Cards -->
-  <meta property="og:title" content="Agent Egress Sentinel v2.7.0 — AI Network Sniffer &amp; Egress Radar">
+  <meta property="og:title" content="Agent Egress Sentinel v2.8.0 — AI Network Sniffer &amp; Egress Radar">
   <meta property="og:description" content="Audit every API, domain, and telemetry endpoint contacted by your AI agents in real time with SSRF &amp; SNI enforcement. Zero external dependencies.">
   <meta property="og:url" content="https://agent-egress.nullai.tech/">
   <meta property="og:type" content="website">
@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@1nc0gn30">
   <meta name="twitter:creator" content="@1nc0gn30">
-  <meta name="twitter:title" content="Agent Egress Sentinel v2.7.0 — AI Network Sniffer">
+  <meta name="twitter:title" content="Agent Egress Sentinel v2.8.0 — AI Network Sniffer">
   <meta name="twitter:description" content="Zero-dependency network traffic sniffer, SSRF guard, and egress radar for AI agents and LLM runtimes.">
   <meta name="twitter:image" content="https://agent-egress.nullai.tech/assets/banner.png">
 
@@ -854,7 +854,7 @@
         "@type": "SoftwareApplication",
         "@id": "https://agent-egress.nullai.tech/#app",
         "name": "Agent Egress Sentinel",
-        "softwareVersion": "2.7.0",
+        "softwareVersion": "2.8.0",
         "url": "https://agent-egress.nullai.tech/",
         "applicationCategory": "SecurityApplication, DeveloperApplication",
         "operatingSystem": "Linux, macOS, Windows",
@@ -927,7 +927,7 @@
         <div>
           <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
             <h1 class="brand-title">AGENT EGRESS SENTINEL</h1>
-            <span class="tag-badge">v2.7.0</span>
+            <span class="tag-badge">v2.8.0</span>
           </div>
           <div style="font-size: 11px; color: var(--text-muted);">Zero-Dependency AI Egress Proxy, SNI Inspector &amp; SSRF Guard</div>
         </div>
@@ -1152,6 +1152,41 @@
             <span style="font-size: 12px; color: var(--text-dim);">No custom blocklist rules configured.</span>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Policy Dry-Run Lab (Backed by read-only GET /api/check) -->
+    <section id="dryRunLabSection" class="conic-card dryrun-lab" aria-label="Policy Dry-Run Lab">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+        <div>
+          <h2 class="section-heading" style="font-size: 16px; color: var(--gold-primary);">
+            🧪 POLICY DRY-RUN LAB
+          </h2>
+          <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+            Evaluate candidate hosts against the live rules engine via read-only <code>/api/check</code> — no traffic recorded, no rules changed. One host per line.
+          </p>
+        </div>
+        <div id="dryRunModeBadge" style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);">
+          Mode: <strong style="color: var(--gold-primary);">allow_all</strong>
+        </div>
+      </div>
+
+      <form id="dryRunForm" style="margin-top: 14px;" aria-label="Evaluate candidate hosts">
+        <label for="dryRunInput" class="sr-only">Candidate hosts, one per line</label>
+        <textarea id="dryRunInput" rows="4" placeholder="api.openai.com&#10;api.segment.io&#10;169.254.169.254&#10;evil-tracker.example" aria-label="Candidate hosts, one per line" class="input-field" style="width: 100%; min-height: 88px; font-family: var(--font-mono); font-size: 12px; resize: vertical;">api.openai.com
+api.segment.io
+169.254.169.254</textarea>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center;">
+          <label for="dryRunPort" class="sr-only">Destination port</label>
+          <input id="dryRunPort" type="number" min="1" max="65535" value="443" aria-label="Destination port" class="input-field" style="max-width: 110px; font-family: var(--font-mono);">
+          <button type="submit" id="btnDryRunEvaluate" class="btn-gold">▶ Evaluate</button>
+          <button type="button" id="btnDryRunCopy" class="btn-secondary">Copy Results</button>
+          <button type="button" id="btnDryRunDownload" class="btn-secondary">⬇ .md Report</button>
+        </div>
+      </form>
+
+      <div id="dryRunResults" class="dryrun-results" role="status" aria-live="polite" style="margin-top: 12px;">
+        <span style="font-size: 12px; color: var(--text-dim);">Enter candidate hosts above and press Evaluate — verdicts appear here with category, decision, and reason.</span>
       </div>
     </section>
   </main>

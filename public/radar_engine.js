@@ -1391,6 +1391,19 @@
       });
     }
 
+    // Policy Dry-Run Lab actions
+    const dryRunForm = document.getElementById('dryRunForm');
+    if (dryRunForm) {
+      dryRunForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        runDryRunEvaluation();
+      });
+    }
+    const btnDryRunCopy = document.getElementById('btnDryRunCopy');
+    if (btnDryRunCopy) btnDryRunCopy.addEventListener('click', copyDryRunResults);
+    const btnDryRunDownload = document.getElementById('btnDryRunDownload');
+    if (btnDryRunDownload) btnDryRunDownload.addEventListener('click', downloadDryRunReport);
+
     // Token-gated /api/run launcher
     const runForm = document.getElementById('runAgentForm');
     if (runForm) {
@@ -1431,6 +1444,175 @@
         }
       });
     }
+  }
+
+  // --- Policy Dry-Run Lab (read-only GET /api/check) ---
+  let dryRunCache = [];
+
+  async function runDryRunEvaluation() {
+    const input = document.getElementById('dryRunInput');
+    const portInput = document.getElementById('dryRunPort');
+    const resultsEl = document.getElementById('dryRunResults');
+    const hosts = String(input && input.value ? input.value : '')
+      .split('\n')
+      .map((h) => h.trim())
+      .filter(Boolean);
+    if (!hosts.length) {
+      showToast('Enter at least one candidate host first.', 'error');
+      return;
+    }
+    let port = 443;
+    if (portInput && portInput.value !== '') {
+      port = parseInt(portInput.value, 10);
+      if (!Number.isFinite(port) || port < 1 || port > 65535) {
+        showToast('Port must be between 1 and 65535.', 'error');
+        return;
+      }
+    }
+    if (!state.daemonOnline) {
+      showToast('Start local daemon first: agent-egress-sentinel serve', 'error');
+      return;
+    }
+    resultsEl.textContent = 'Evaluating…';
+    dryRunCache = [];
+    for (const host of hosts.slice(0, 50)) {
+      try {
+        const res = await fetch(`/api/check?host=${encodeURIComponent(host)}&port=${port}`, { cache: 'no-store' });
+        const payload = await res.json().catch(() => ({}));
+        if (res.ok) dryRunCache.push(payload);
+        else dryRunCache.push({ host, port, category: 'error', allowed: false, reason: payload.error || `HTTP ${res.status}`, quarantine_mode: '' });
+      } catch (err) {
+        dryRunCache.push({ host, port, category: 'error', allowed: false, reason: 'Request failed: ' + err.message, quarantine_mode: '' });
+      }
+    }
+    renderDryRunResults();
+    const modeBadge = document.getElementById('dryRunModeBadge');
+    if (modeBadge && dryRunCache.length && dryRunCache[0].quarantine_mode) {
+      modeBadge.textContent = '';
+      modeBadge.appendChild(document.createTextNode('Mode: '));
+      const strong = document.createElement('strong');
+      strong.style.color = 'var(--gold-primary)';
+      strong.textContent = dryRunCache[0].quarantine_mode;
+      modeBadge.appendChild(strong);
+    }
+    const verdicts = dryRunCache.filter((r) => r.allowed).length;
+    showToast(`Dry-run complete: ${verdicts}/${dryRunCache.length} permitted`, 'success');
+  }
+
+  function renderDryRunResults() {
+    const resultsEl = document.getElementById('dryRunResults');
+    resultsEl.textContent = '';
+    if (!dryRunCache.length) {
+      const hint = document.createElement('span');
+      hint.style.cssText = 'font-size: 12px; color: var(--text-dim);';
+      hint.textContent = 'No results yet — press Evaluate.';
+      resultsEl.appendChild(hint);
+      return;
+    }
+    const table = document.createElement('table');
+    table.style.cssText = 'width: 100%; min-width: 560px; border-collapse: collapse; font-size: 12px; font-family: var(--font-mono);';
+    resultsEl.style.overflowX = 'auto';
+    const head = document.createElement('thead');
+    const headRow = document.createElement('tr');
+    ['Host', 'Category', 'Verdict', 'Reason'].forEach((label) => {
+      const th = document.createElement('th');
+      th.style.cssText = 'text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 11px; text-transform: uppercase;';
+      th.textContent = label;
+      headRow.appendChild(th);
+    });
+    head.appendChild(headRow);
+    table.appendChild(head);
+    const body = document.createElement('tbody');
+    dryRunCache.forEach((row) => {
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid var(--border-subtle)';
+      const hostCell = document.createElement('td');
+      hostCell.style.cssText = 'padding: 6px 8px; word-break: break-all;';
+      hostCell.textContent = `${row.host || '?'}:${row.port || ''}`;
+      const catCell = document.createElement('td');
+      catCell.style.cssText = 'padding: 6px 8px; color: var(--accent-sky);';
+      catCell.textContent = row.category || 'unknown';
+      const verdictCell = document.createElement('td');
+      verdictCell.style.padding = '6px 8px';
+      const badge = document.createElement('span');
+      badge.style.cssText = 'display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;';
+      if (row.allowed) {
+        badge.style.cssText += 'background: rgba(16,185,129,0.15); color: var(--accent-emerald); border: 1px solid var(--accent-emerald);';
+        badge.textContent = 'ALLOW';
+      } else {
+        badge.style.cssText += 'background: rgba(239,68,68,0.12); color: var(--accent-crimson); border: 1px solid var(--accent-crimson);';
+        badge.textContent = 'BLOCK';
+      }
+      verdictCell.appendChild(badge);
+      const reasonCell = document.createElement('td');
+      reasonCell.style.cssText = 'padding: 6px 8px; color: var(--text-muted); word-break: break-word;';
+      reasonCell.textContent = row.reason || '';
+      tr.appendChild(hostCell);
+      tr.appendChild(catCell);
+      tr.appendChild(verdictCell);
+      tr.appendChild(reasonCell);
+      body.appendChild(tr);
+    });
+    table.appendChild(body);
+    resultsEl.appendChild(table);
+  }
+
+  function dryRunToMarkdown() {
+    const lines = ['# Egress Policy Dry-Run Report', ''];
+    const mode = (dryRunCache.length && dryRunCache[0].quarantine_mode) || 'unknown';
+    lines.push(`- Quarantine mode: \`${mode}\``);
+    lines.push(`- Evaluated: ${dryRunCache.length} host(s)`);
+    lines.push('');
+    lines.push('| Host | Category | Verdict | Reason |');
+    lines.push('| --- | --- | --- | --- |');
+    dryRunCache.forEach((row) => {
+      const safe = (v) => String(v == null ? '' : v).replace(/\|/g, '\\|');
+      lines.push(`| ${safe(row.host)}:${safe(row.port)} | ${safe(row.category)} | ${row.allowed ? 'ALLOW' : 'BLOCK'} | ${safe(row.reason)} |`);
+    });
+    lines.push('');
+    lines.push('_Generated by Agent Egress Sentinel Policy Dry-Run Lab (read-only /api/check — no traffic recorded)._');
+    return lines.join('\n');
+  }
+
+  async function copyDryRunResults() {
+    if (!dryRunCache.length) {
+      showToast('Nothing to copy — run Evaluate first.', 'error');
+      return;
+    }
+    const text = dryRunToMarkdown();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      showToast('Dry-run report copied to clipboard.', 'success');
+    } catch (err) {
+      showToast('Copy failed: ' + err.message, 'error');
+    }
+  }
+
+  function downloadDryRunReport() {
+    if (!dryRunCache.length) {
+      showToast('Nothing to download — run Evaluate first.', 'error');
+      return;
+    }
+    const blob = new Blob([dryRunToMarkdown()], { type: 'text/markdown' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `egress-dry-run-${Date.now()}.md`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 500);
+    showToast('Dry-run .md report downloaded.', 'success');
   }
 
   // --- Helpers ---

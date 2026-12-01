@@ -1,4 +1,4 @@
-# Agent Egress Sentinel (`v2.7.0`)
+# Agent Egress Sentinel (`v2.8.0`)
 
 ![Agent Egress Sentinel Hero Banner](public/assets/banner.png)
 
@@ -17,6 +17,7 @@
 - **SSRF & Self-Control-Plane Protection**: Resolves DNS with pinned connections and blocks RFC1918 (`10/8`, `172.16/12`, `192.168/16`), cloud metadata / link-local (`169.254.0.0/16`, `fe80::/10`), IPv6 ULA (`fc00::/7`), and Sentinel's own loopback ports (`127.0.0.1:8095`, `127.0.0.1:8195`) by default—even under `zero_egress`.
 - **4 Quarantine Modes & Live Rule Editor**: `allow_all`, `block_telemetry`, `zero_egress`, and `allowlist_only`, plus live allowlist/blocklist editing (`POST`/`DELETE` `/api/rules/*`) with wildcard support (`*.telemetry.example.com`).
 - **Dual-Theme Radar & HAR 1.2 / OpenAPI 3.0 Export**: Editorial Ivory Light Mode and Obsidian Dark Mode (`?theme=light|dark`, `?embed=1`), live SSE stream, and instant HAR 1.2 / OpenAPI 3.0 synthesis.
+- **Policy Dry-Run Lab**: Paste candidate hosts and preview live ALLOW/BLOCK verdicts with category and reason via read-only `GET /api/check` — plus one-click copy and `.md` report download, zero traffic recorded.
 
 ---
 
@@ -102,11 +103,12 @@ agent-egress-sentinel mcp --port 8095
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `GET` | `/` | Dual-theme Web Radar Dashboard (`?theme=light\|dark&embed=1`) |
-| `GET` | `/health`, `/api/health`, `/status` | Daemon health, `version` (`2.7.0`), `web_port`, `proxy_port`, `protected_ports` |
+| `GET` | `/health`, `/api/health`, `/status` | Daemon health, `version` (`2.8.0`), `web_port`, `proxy_port`, `protected_ports` |
 | `GET` | `/api/stats` | Aggregated request, domain, byte, latency, and quarantine counts |
 | `GET` | `/api/domains` | Per-domain statistics and categories |
 | `GET` | `/api/traffic?limit=100&offset=0` | Bounded captured events (`limit` `1..500`, filterable by `domain`, `category`, `agent`) |
 | `GET` | `/api/rules` | Active quarantine mode, allowlist, blocklist, and protected ports |
+| `GET` | `/api/check?host=...&port=443` | Read-only policy dry-run verdict (`category`, `allowed`, `reason`) — records nothing |
 | `GET` | `/api/export`, `/api/openapi` | Download HAR 1.2 archive or OpenAPI 3.0.3 blueprint |
 | `GET` | `/api/stream` | Live Server-Sent Events (SSE) traffic feed |
 | `POST` | `/api/quarantine` | Switch quarantine mode (`{"mode": "zero_egress"}`) |
